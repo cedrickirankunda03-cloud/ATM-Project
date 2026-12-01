@@ -2,39 +2,33 @@
 #define ATM_H
 
 #include <string>
-#include <vector>
 #include <memory>
 #include "VoiceGuidance.h"
 #include "Validator.h"
+#include "Bank.h"
 
-class ATM
-{
+class ATM {
 private:
-    std::string correctPIN;
-    double balance;
-    std::vector<std::string> transactions;
-    
-    // Cedrick's Voice System
+    Bank& bank;           
+    std::string currentCard; 
     std::unique_ptr<VoiceGuidance> voice;
+    int failedPinAttempts = 0;
+    
+    // Requirements Tracking
+    double withdrawnToday = 0.0;
+    double dailyLimit = 1000.0;
+    double atmCash = 5000.0;
 
-    // Cedrick's Menu Helpers
     void handleDeposit();
     void handleWithdraw();
     void handleLanguageChange();
+    void handleTransfer();
+    void handleChangePIN();
 
 public:
-    // Constructor (Nathan's parameters + Cedrick's voice setup)
-    ATM(const std::string& pin, double initialBalance);
-
-    // Cedrick's Main Loop
-    void start();
-
-    // Nathan's Bank Core
-    bool authenticate(const std::string& enteredPIN) const;
-    double getBalance() const;
-    bool deposit(double amount);
-    bool withdraw(double amount);
-    void showTransactions() const;
+    ATM(Bank& bankRef); 
+    void insertCard(const std::string& cardNumber);
+    void start(); 
 };
 
 #endif

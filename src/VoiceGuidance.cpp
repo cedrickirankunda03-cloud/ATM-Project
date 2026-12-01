@@ -1,43 +1,53 @@
-// src/VoiceGuidance.cpp
 #include "VoiceGuidance.h"
 #include <iostream>
+#include <string>
+
+// Helper function to make the computer actually speak
+void speakOutLoud(const std::string& text) {
+    // Print to screen first (so you can read it)
+    std::cout << "[Voice]: " << text << "\n";
+    
+    // Use Windows PowerShell to speak the text
+    std::string command = "powershell -c \"Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).Speak('" + text + "')\"";
+    system(command.c_str());
+}
 
 // --- English Voice ---
 void EnglishVoice::speakWelcome() const {
-    std::cout << "[Voice]: Welcome to the ATM.\n";
+    speakOutLoud("Welcome to the ATM.");
 }
 void EnglishVoice::speakPinPrompt() const {
-    std::cout << "[Voice]: Please enter your 4-digit PIN.\n";
+    speakOutLoud("Please enter your 4-digit PIN.");
 }
 void EnglishVoice::speakBalance(double balance) const {
-    std::cout << "[Voice]: Your current balance is $" << balance << "\n";
+    speakOutLoud("Your current balance is " + std::to_string((int)balance) + " dollars.");
 }
 void EnglishVoice::speakWithdrawSuccess(double amount) const {
-    std::cout << "[Voice]: Please take your cash: $" << amount << "\n";
+    speakOutLoud("Please take your cash: " + std::to_string((int)amount) + " dollars.");
 }
 void EnglishVoice::speakWithdrawFail() const {
-    std::cout << "[Voice]: Transaction failed. Insufficient funds.\n";
+    speakOutLoud("Transaction failed. Insufficient funds.");
 }
 void EnglishVoice::speakGoodbye() const {
-    std::cout << "[Voice]: Thank you for using our ATM. Goodbye.\n";
+    speakOutLoud("Thank you for using our ATM. Goodbye.");
 }
 
 // --- French Voice ---
 void FrenchVoice::speakWelcome() const {
-    std::cout << "[Voix]: Bienvenue à l'ATM.\n";
+    speakOutLoud("Bienvenue a l'ATM.");
 }
 void FrenchVoice::speakPinPrompt() const {
-    std::cout << "[Voix]: Veuillez entrer votre code PIN.\n";
+    speakOutLoud("Veuillez entrer votre code PIN.");
 }
 void FrenchVoice::speakBalance(double balance) const {
-    std::cout << "[Voix]: Votre solde est de $" << balance << "\n";
+    speakOutLoud("Votre solde est de " + std::to_string((int)balance) + " dollars.");
 }
 void FrenchVoice::speakWithdrawSuccess(double amount) const {
-    std::cout << "[Voix]: Prenez vos espèces: $" << amount << "\n";
+    speakOutLoud("Prenez vos especes: " + std::to_string((int)amount) + " dollars.");
 }
 void FrenchVoice::speakWithdrawFail() const {
-    std::cout << "[Voix]: Échec de la transaction. Fonds insuffisants.\n";
+    speakOutLoud("Echec de la transaction. Fonds insuffisants.");
 }
 void FrenchVoice::speakGoodbye() const {
-    std::cout << "[Voix]: Merci d'avoir utilisé notre ATM. Au revoir.\n";
+    speakOutLoud("Merci d'avoir utilise notre ATM. Au revoir.");
 }

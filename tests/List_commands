@@ -1,0 +1,9 @@
+cd build
+cmake --build .
+.\ATM_Project.exe
+
+##Run the Unit Tests
+ctest --output-on-failure
+
+## Generate the Doxygen Documentation
+cmake --build . --target doc

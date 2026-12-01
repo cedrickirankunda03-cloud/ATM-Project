@@ -1,83 +1,42 @@
 #include "Account.h"
 
-/**
- * @brief Creates a new bank account.
- * @param accountNumber The account number.
- * @param ownerName The account owner's name.
- * @param initialBalance The initial account balance.
- * @param type The type of account.
- */
 Account::Account(const std::string& accountNumber,
     const std::string& ownerName,
+    const std::string& pin,
     double initialBalance,
     AccountType type)
     : accountNumber(accountNumber),
     ownerName(ownerName),
+    pin(pin),
     balance(initialBalance >= 0 ? initialBalance : 0.0),
     type(type)
 {
 }
 
-/**
- * @brief Returns the account number.
- */
-std::string Account::getAccountNumber() const
-{
-    return accountNumber;
+std::string Account::getAccountNumber() const { return accountNumber; }
+std::string Account::getOwnerName() const { return ownerName; }
+double Account::getBalance() const { return balance; }
+AccountType Account::getType() const { return type; }
+
+bool Account::verifyPin(const std::string& enteredPin) const {
+    return enteredPin == pin;
 }
 
-/**
- * @brief Returns the account owner's name.
- */
-std::string Account::getOwnerName() const
-{
-    return ownerName;
+bool Account::changePIN(const std::string& oldPin, const std::string& newPin) {
+    if (oldPin != pin) return false;
+    if (newPin.length() != 4) return false;
+    pin = newPin;
+    return true;
 }
 
-/**
- * @brief Returns the current account balance.
- */
-double Account::getBalance() const
-{
-    return balance;
-}
-
-/**
- * @brief Returns the account type.
- */
-AccountType Account::getType() const
-{
-    return type;
-}
-
-/**
- * @brief Deposits money into the account.
- * @param amount The amount to deposit.
- * @return True if the deposit succeeds, false otherwise.
- */
-bool Account::deposit(double amount)
-{
-    if (amount <= 0)
-    {
-        return false;
-    }
-
+bool Account::deposit(double amount) {
+    if (amount <= 0) return false;
     balance += amount;
     return true;
 }
 
-/**
- * @brief Withdraws money from the account.
- * @param amount The amount to withdraw.
- * @return True if the withdrawal succeeds, false otherwise.
- */
-bool Account::withdraw(double amount)
-{
-    if (amount <= 0 || amount > balance)
-    {
-        return false;
-    }
-
+bool Account::withdraw(double amount) {
+    if (amount <= 0 || amount > balance) return false;
     balance -= amount;
     return true;
 }
