@@ -1,5 +1,5 @@
 #include "Bank.h"
-#include "ATM.h"
+#include "atm.h"
 #include <iostream>
 
 int main() {
