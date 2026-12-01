@@ -1,58 +1,46 @@
-# ATM Project — Final Report
+# PPOIS Final Project Report: Multi-Account ATM System
 
-## 1. Introduction
-This project is a fully functional Automated Teller Machine (ATM) system developed in C++. It simulates a real-world banking interface, allowing users to authenticate, manage their funds, and interact with a secure, multi-language user interface.
+**GitHub Repository Link:** [https://github.com/cedrickirankunda03-cloud/ATM-Project](https://github.com/cedrickirankunda03-cloud/ATM-Project)
 
-## 2. Project Objectives
-* Provide a simple, menu-driven banking application.
-* Support core account operations (deposits, withdrawals, balance inquiry).
-* Validate user input to prevent crashes and handle errors safely.
-* Demonstrate practical use of OOP, STL, and C++ Templates.
-* Test the system's main functions using unit tests and CI/CD.
+## 1. General Description
+This project is a fully functional, simulated Automated Teller Machine (ATM) system built in C++. Unlike a basic single-user banking app, this project simulates a physical ATM machine that can handle multiple different customers. Users can insert different "cards" (account numbers), enter their secure PINs, and perform transactions on their specific accounts. The system features text-to-speech voice guidance, multi-language support, and a robust security layer.
 
-## 3. Requirements
-All 31 functional requirements (FR1-FR31) and non-functional requirements have been documented in `requirements.md`. The final implementation successfully addresses the core requirements (authentication, transactions, validation) and several advanced features (voice guidance, language selection, OOP design).
+## 2. Architecture
+The project follows a strict separation of concerns (MVC-inspired) to ensure clean, maintainable code:
+*   **The Bank Core (Data & Logic):** Handled by the `Bank`, `Account`, and `Transaction` classes. This layer knows nothing about the user interface; it only handles math, STL data storage, and business rules.
+*   **The ATM Interface (UI & Security):** Handled by the `ATM`, `Validator`, and `VoiceGuidance` classes. This layer handles the menus, text-to-speech, safe input handling, and PIN authentication.
+*   **Continuous Integration:** A GitHub Actions pipeline automatically builds the project and runs unit tests on a Linux environment to ensure code quality.
 
-## 4. Features (Implemented)
-* **Security:** PIN authentication and input validation.
-* **Transactions:** Deposits, withdrawals, and balance inquiries.
-* **Multi-Language Voice Guidance:** An OOP-based voice assistant that speaks to the user in English or French.
-* **Safe UI:** A robust menu loop that catches invalid inputs (e.g., typing letters instead of numbers) without crashing.
-* **Session Management:** Card removal reminders and a proper logout sequence.
+## 3. Entities
+The system utilizes the following main entities:
+*   **Account:** Represents a single customer's bank account.
+*   **Bank:** The database holding all accounts.
+*   **Transaction:** Represents a financial movement (Deposit, Withdraw, Transfer).
+*   **ATM:** The physical machine interface that users interact with.
 
-## 5. System Architecture
-The application is organized into a clean directory structure (`include/`, `src/`, `tests/`, `docs/`). The design strictly separates the user interface (menus, voice) from the business logic (account math, transactions).
+## 4. Classes
+The system is built using Object-Oriented Programming (OOP) and C++ Templates:
+*   **`Bank`**: The central database that holds all accounts in a `std::map`. It manages transactions between accounts.
+*   **`Account`**: Stores the account number, owner name, PIN, balance, and account type.
+*   **`Transaction` (Abstract Base Class)**: Demonstrates Polymorphism. `Deposit`, `Withdraw`, and `Transfer` inherit from this base class to execute specific money movements.
+*   **`ATM`**: The physical machine interface. It connects to the `Bank` and manages the current user session.
+*   **`VoiceGuidance` (Abstract Base Class)**: `EnglishVoice` and `FrenchVoice` inherit from this to provide multi-language text-to-speech.
+*   **`Validator`**: A static utility class that prevents the program from crashing when a user types invalid input.
+*   **`Repository<T>`**: A C++ Template class demonstrating generic programming for data storage.
 
-## 6. Implementation
-The project was built using **C++17** and **CMake**. We utilized:
-* **GitHub Actions** for continuous integration (automated builds and tests).
-* **Google Test** for unit testing.
-* **Doxygen** for code documentation.
+## 5. Key Functionality
+*   **Multi-Account Support (FR24):** The ATM loop waits for a user to insert a card. Different users have different balances and PINs.
+*   **PIN Authentication & Lockout (FR2, FR21):** Users must enter a 4-digit PIN. Three failed attempts block the session.
+*   **Transactions (FR4, FR5):** Safe deposits and withdrawals with validation.
+*   **Change PIN (FR10):** Authenticated users can securely change their PIN.
+*   **Spoken Voice Guidance (FR16, FR26):** The ATM talks to the user using the operating system's text-to-speech engine.
+*   **Daily Limit & ATM Cash (FR22, FR23):** Withdrawals are blocked if they exceed the $1000 daily limit or the ATM's $5000 cash limit.
+*   **Mini Statement & History (FR13, FR14):** Users can view their last 5 transactions.
 
-## 7. Class Hierarchy
-The system uses Object-Oriented Programming (OOP).
-* **ATM Class:** Acts as the main controller, handling the menu loop and calling the bank core.
-* **VoiceGuidance (Abstract Base Class):** Defines the interface for spoken messages.
-* **EnglishVoice / FrenchVoice:** Derived classes that implement polymorphic voice behavior.
-* **Validator Class:** A static utility class for safe input handling.
-* **Repository<T> (Template Class):** A generic template used to demonstrate modern C++ data storage.
-* **Account Logic:** Handles the balance, deposits, and withdrawals.
-
-## 8. Testing
-Unit testing is implemented using Google Test. Tests are stored in the `tests/` directory and run via `ctest`. The tests verify:
-* Valid and invalid PIN authentication.
-* Successful deposits and withdrawals.
-* Rejection of invalid or negative amounts.
-* The CI pipeline automatically runs these tests on every push to `main`. All tests pass with a 100% success rate.
-
-## 9. Results and Discussion
-The completed system runs flawlessly. Users can start the ATM, hear the welcome voice, navigate menus safely, change languages, and perform transactions. The architecture is highly modular. 
-*Limitations:* The system currently stores data in memory rather than a persistent database.
-
-## 10. Conclusion
-The ATM project successfully met all technical constraints, including the use of OOP, STL, and C++ templates. By dividing the work by architecture (UI vs. Core) and using feature branches, we successfully managed a complex Git repository, resolved merge conflicts, and delivered a tested, high-quality C++ application.
-
-## 11. References
-* Course materials on C++ OOP and STL.
-* GitHub Actions and Google Test official documentation.
-* CMake official documentation.
+## 6. Key Points from Code
+**Polymorphism (Voice Guidance):**
+```cpp
+std::unique_ptr<VoiceGuidance> voice = std::make_unique<EnglishVoice>();
+voice->speakWelcome();
+// If the user changes language, we swap the pointer dynamically:
+voice = std::make_unique<FrenchVoice>();
