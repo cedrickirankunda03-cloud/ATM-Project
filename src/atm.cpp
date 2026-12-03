@@ -74,7 +74,8 @@ void ATM::start() {
         else if (choice == 8) { sessionActive = false; }
     }
 
-    // FR17: Card Removal
+    // FR17: Card Removal Reminder
+    voice->speakCardRemoval(); // <--- ADDED THIS LINE
     std::cout << "\n[System]: Please take your bank card.\n";
     Validator::getValidInt("Press 1 to confirm you have taken your card: ", 1, 1);
     voice->speakGoodbye();
@@ -84,6 +85,14 @@ void ATM::handleDeposit() {
     double amount = Validator::getValidAmount("Enter deposit amount: $");
     if (bank.deposit(currentCard, amount)) {
         std::cout << "Success! Deposited $" << amount << "\n";
+        
+        // FR15: Transaction Receipt
+        std::cout << "\n================ RECEIPT ================\n";
+        std::cout << "Operation: Deposit\n";
+        std::cout << "Amount: $" << std::fixed << std::setprecision(2) << amount << "\n";
+        std::cout << "New Balance: $" << bank.findAccount(currentCard)->getBalance() << "\n";
+        std::cout << "=========================================\n";
+        
     } else {
         std::cout << "Error: Invalid amount.\n";
     }
@@ -108,7 +117,14 @@ void ATM::handleWithdraw() {
         withdrawnToday += amount;
         atmCash -= amount;
         voice->speakWithdrawSuccess(amount);
-        std::cout << "Remaining Balance: $" << bank.findAccount(currentCard)->getBalance() << "\n";
+        
+        // FR15: Transaction Receipt
+        std::cout << "\n================ RECEIPT ================\n";
+        std::cout << "Operation: Withdrawal\n";
+        std::cout << "Amount: $" << std::fixed << std::setprecision(2) << amount << "\n";
+        std::cout << "New Balance: $" << bank.findAccount(currentCard)->getBalance() << "\n";
+        std::cout << "=========================================\n";
+        
     } else {
         voice->speakWithdrawFail();
     }

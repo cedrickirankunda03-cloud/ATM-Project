@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <iostream>
+
 class VoiceGuidance {
 public:
     virtual ~VoiceGuidance() = default;
@@ -10,6 +11,7 @@ public:
     virtual void speakBalance(double balance) const = 0;
     virtual void speakWithdrawSuccess(double amount) const = 0;
     virtual void speakWithdrawFail() const = 0;
+    virtual void speakCardRemoval() const = 0; // <--- ADDED
     virtual void speakGoodbye() const = 0;
 };
 
@@ -20,6 +22,7 @@ public:
     void speakBalance(double balance) const override;
     void speakWithdrawSuccess(double amount) const override;
     void speakWithdrawFail() const override;
+    void speakCardRemoval() const override; // <--- ADDED
     void speakGoodbye() const override;
 };
 
@@ -30,5 +33,6 @@ public:
     void speakBalance(double balance) const override;
     void speakWithdrawSuccess(double amount) const override;
     void speakWithdrawFail() const override;
+    void speakCardRemoval() const override; // <--- ADDED
     void speakGoodbye() const override;
 };
