@@ -1,34 +1,71 @@
+
 #include "VoiceGuidance.h"
+
+#include <cstdlib>
+#include <iomanip>
 #include <iostream>
+#include <sstream>
 #include <string>
 
-// Helper function to make the computer actually speak
-void speakOutLoud(const std::string& text) {
-    // Print to screen first (so you can read it)
-    std::cout << "[Voice]: " << text << "\n";
-    
-    // Use Windows PowerShell to speak the text
-    std::string command = "powershell -c \"Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).Speak('" + text + "')\"";
-    system(command.c_str());
+namespace {
+
+std::string formatAmount(double amount) {
+    std::ostringstream stream;
+    stream << std::fixed << std::setprecision(2) << amount;
+    return stream.str();
+}
+
+void speakOutLoud(const std::string& message) {
+    std::cout << "[Voice]: " << message << '\n';
+
+#ifdef _WIN32
+    // Escape apostrophes for a PowerShell single-quoted string.
+    std::string safe = message;
+
+    for (std::size_t i = 0; i < safe.size(); ++i) {
+        if (safe[i] == '\'') {
+            safe.insert(i, 1, '\'');
+            ++i;
+        }
+    }
+
+    std::string command =
+        "powershell.exe -NoProfile -NonInteractive -Command "
+        "\"Add-Type -AssemblyName System.Speech; "
+        "$speaker = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+        "$speaker.Speak('" + safe + "'); "
+        "$speaker.Dispose()\"";
+
+    std::system(command.c_str());
+#endif
+}
+
 }
 
 // ==========================================
 // ENGLISH VOICE
 // ==========================================
+
 void EnglishVoice::speakWelcome() const {
     speakOutLoud("Welcome to the ATM.");
 }
 
 void EnglishVoice::speakPinPrompt() const {
-    speakOutLoud("Please enter your 4-digit PIN.");
+    speakOutLoud("Please enter your 4 digit PIN.");
 }
 
 void EnglishVoice::speakBalance(double balance) const {
-    speakOutLoud("Your current balance is " + std::to_string((int)balance) + " dollars.");
+    speakOutLoud(
+        "Your current balance is " +
+        formatAmount(balance) + " dollars."
+    );
 }
 
 void EnglishVoice::speakWithdrawSuccess(double amount) const {
-    speakOutLoud("Please take your cash: " + std::to_string((int)amount) + " dollars.");
+    speakOutLoud(
+        "Please take your cash: " +
+        formatAmount(amount) + " dollars."
+    );
 }
 
 void EnglishVoice::speakWithdrawFail() const {
@@ -46,6 +83,7 @@ void EnglishVoice::speakGoodbye() const {
 // ==========================================
 // FRENCH VOICE
 // ==========================================
+
 void FrenchVoice::speakWelcome() const {
     speakOutLoud("Bienvenue a l'ATM.");
 }
@@ -55,11 +93,17 @@ void FrenchVoice::speakPinPrompt() const {
 }
 
 void FrenchVoice::speakBalance(double balance) const {
-    speakOutLoud("Votre solde est de " + std::to_string((int)balance) + " dollars.");
+    speakOutLoud(
+        "Votre solde est de " +
+        formatAmount(balance) + " dollars."
+    );
 }
 
 void FrenchVoice::speakWithdrawSuccess(double amount) const {
-    speakOutLoud("Prenez vos especes: " + std::to_string((int)amount) + " dollars.");
+    speakOutLoud(
+        "Veuillez prendre votre argent : " +
+        formatAmount(amount) + " dollars."
+    );
 }
 
 void FrenchVoice::speakWithdrawFail() const {
